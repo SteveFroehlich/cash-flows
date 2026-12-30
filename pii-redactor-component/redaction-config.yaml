@@ -1,0 +1,30 @@
+entities:
+  - PERSON
+  - EMAIL_ADDRESS
+  - PHONE_NUMBER
+  - LOCATION
+  - DATE_TIME
+  - ORGANIZATION
+  - URL
+  - IP_ADDRESS
+
+# For .csv files, only these columns are redacted. All other columns are copied as-is.
+csv_redact_columns:
+  - Description
+
+# Synthetic fixture terms used by tests. Household-specific terms belong in
+# redaction-config.local.yaml, which is gitignored and merged at runtime.
+custom_terms:
+  - Nightjar
+  - "742 Evergreen Terrace"
+  - Springfield
+  - Acme Analytics LLC
+
+# Case-insensitive whole-word replacements. Wins over overlapping Presidio/custom matches.
+# Household-specific find/replace rules belong in redaction-config.local.yaml.
+replacements: []
+
+regex_patterns:
+  - name: account_number
+    pattern: "\\b\\d{10,12}\\b"
+    score: 0.95

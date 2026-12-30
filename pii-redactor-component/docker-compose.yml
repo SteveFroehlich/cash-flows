@@ -1,0 +1,12 @@
+services:
+  redact:
+    image: redact
+    build: .
+    container_name: redact
+    network_mode: none
+    volumes:
+      - /tmp/transactions:/data/in:ro
+      - ./redacted:/data/out
+      - ./redaction-config.yaml:/app/redaction-config.yaml:ro
+      - ./redaction-config.local.yaml:/app/redaction-config.local.yaml:ro
+

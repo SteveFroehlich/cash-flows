@@ -1,5 +1,8 @@
-# Object file
-*.o
 
-# Ada Library Information
-*.ali
+# redacted files should not be committed to git. The folder should exist so files can be written 
+there
+redacted/
+
+# mac files
+.DS_Store
+

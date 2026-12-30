@@ -1,0 +1,4 @@
+Details,Posting Date,Description,Amount,Type,Balance,Check or Slip #
+DEBIT,08/15/2024,"Online Transfer to CHK ...4321 transaction#: 123456789012 from Jordan Hale",-6500.00,ACCT_XFER,72922.43,
+CREDIT,08/01/2024,"INTEREST PAYMENT",0.63,MISC_CREDIT,79422.43,
+CREDIT,07/15/2024,"Payment from jordan.hale@example.com account 123456789012",1500.00,ACH,1919.00,

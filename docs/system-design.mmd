@@ -1,0 +1,5 @@
+flowchart TD
+    raw["raw\ntransactions-input/"] -- "input.csv (/data/in)" --> pii["pii-redactor-component"]
+    pii -- "redacted/*.csv -> pii-redactor-component/redacted/" --> ts["transaction-standardizer-component\n(currently empty / not wired)"]
+    ts -- "transactions.csv -> statement-generator-component/transactions.csv" --> sg["statement-generator-component"]
+    sg -- "monthly-summary.csv -> statement-generator-component/monthly-summary.csv\n(or --output/--output-dir)" --> user["user"]
