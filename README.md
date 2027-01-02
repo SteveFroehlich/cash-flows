@@ -2,10 +2,14 @@
 
 Income, spent, saved. Local only.
 
-Copy `pii-redactor-component/redaction-config.local.yaml` in privately. Put raw files in `/tmp/transactions`. Then:
+Copy `pii-redactor-component/redaction-config.local.yaml` in privately. Stage raw files on the RAM disk, then redact:
 
 ```bash
-cd pii-redactor-component && ./scripts/run.sh
+cd pii-redactor-component
+./scripts/setup-secure-ram.sh
+# copy raw files into ~/SecureRAM/transactions
+./scripts/run.sh
+./scripts/teardown-secure-ram.sh
 ```
 
 Rules: `AGENTS.md`.

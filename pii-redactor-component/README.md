@@ -2,17 +2,27 @@
 
 Redact sensitive data from `.txt`, `.md`, and `.csv` files. Runs offline in Docker.
 
-**Requires:** Docker Desktop
+**Requires:** Docker Desktop, macOS
+
+## Quick start
+
+```bash
+cd pii-redactor-component
+./scripts/setup-secure-ram.sh
+# copy raw files into ~/SecureRAM/transactions
+./scripts/run.sh
+./scripts/teardown-secure-ram.sh
+```
 
 ## Setup
 
-1. Point `docker-compose.yml` at your input folder:
+1. Create the RAM disk and raw-file folder:
 
-```yaml
-volumes:
-  - /path/to/your/files:/data/in:ro
-  - ./redacted:/data/out
+```bash
+./scripts/setup-secure-ram.sh
 ```
+
+This mounts `~/SecureRAM` and creates `~/SecureRAM/transactions`. Details: `security-and-secure-data.md`.
 
 2. Build once:
 
@@ -22,11 +32,19 @@ docker compose build
 
 ## Run
 
+Put raw files in `~/SecureRAM/transactions`, then:
+
 ```bash
 ./scripts/run.sh
 ```
 
 Redacted files appear in `redacted/`. Originals are never modified.
+
+When finished, wipe the RAM disk:
+
+```bash
+./scripts/teardown-secure-ram.sh
+```
 
 ## Config
 

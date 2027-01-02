@@ -2,6 +2,25 @@
 
 ## Human decisions
 
+### decision-H004: Stage raw redactor input on ephemeral RAM disk
+
+- **Status:** Human approved
+- **Decision type:** technical
+- **Decision date:** 2027-01-01 19:02
+- **Context:** The PII redactor read unredacted bank exports from the hardcoded host path `/tmp/transactions`. That folder lives on disk, so raw files can persist through APFS copy-on-write, Time Machine snapshots, and other local copies. Commit `8a27912` added `pii-redactor-component/security-and-secure-data.md`, which stages those files on an in-memory volume at `~/SecureRAM` to complete avoid any write to disk.
+- **Options:**
+  1. **Path and scripts** — mount `~/SecureRAM` into the redactor, and add setup/teardown scripts from the security note.
+  2. **Path only** — change the input path and docs; leave RAM-disk setup as the manual steps in the security note.
+  3. **Path and mount check** — change the path, and make `run.sh` fail if `~/SecureRAM` is not mounted; leave setup/teardown manual.
+  4. **Raw-file layout** — put files directly in `~/SecureRAM`, or in `~/SecureRAM/transactions`.
+  5. **Doc scope** — update only `pii-redactor-component`, or also update every `/tmp/transactions` mention in the repo.
+- **Why human judgment:** This is a security-boundary choice about where unredacted financial files live before redaction, and how much of the RAM-disk workflow the component should own.
+- **Blocked work:** Cleared. The redactor input path, helper scripts, and docs can follow this staging location.
+- **Choice:** Option 1, with raw files in `~/SecureRAM/transactions`, and with every `/tmp/transactions` mention updated. `scripts/setup-secure-ram.sh` mounts the RAM disk and creates that folder. `scripts/teardown-secure-ram.sh` detaches it. Docker Compose mounts `~/SecureRAM/transactions` read-only at `/data/in`. `scripts/redact-docker.sh` refuses to run when the RAM disk is not mounted. Tests override the input mount with `REDACT_IN=tests/fixtures`.
+- **Rationale:** Unredacted exports stay in volatile RAM until redaction finishes. The subdirectory keeps the mount point separate from the files Docker reads. Scripts make the documented setup repeatable, and the mount check keeps a missing RAM disk from turning into an on-disk fallback folder.
+- **Tradeoffs:** Each run needs the RAM disk mounted first. Setup asks for a password because Spotlight indexing can be disabled only with root. The workflow is macOS-specific (`hdiutil`, `newfs_hfs`, `mdutil`). A reboot or teardown wipes any raw files still on the volume.
+- **Reversibility:** Easy. The previous bind mount can be restored, and the helper scripts can be removed.
+
 ### decision-H003: Keep household redaction rules in a local overlay
 
 - **Status:** Human approved

@@ -23,7 +23,7 @@ Inputs:
 - Supported formats: `.txt`, `.md`, `.csv`
 - Config file: `redaction-config.yaml` (mounted into container at `/app/redaction-config.yaml`)
 - Local overlay: `redaction-config.local.yaml` (gitignored; mounted at `/app/redaction-config.local.yaml`; merged at runtime)
-- Input files mounted read-only at `/data/in` (host path configured in `docker-compose.yml`)
+- Input files mounted read-only at `/data/in` (host path: `~/SecureRAM/transactions`, created by `scripts/setup-secure-ram.sh`)
 - Output written to `/data/out` (default host path: `./redacted/`)
 
 Detect:
@@ -74,6 +74,8 @@ Architecture:
 - `redaction-config.local.yaml` — local overlay for household-specific terms and replacements; gitignored
 - `tests/` — acceptance tests + `fixtures/sample.md`
 - `Dockerfile`, `docker-compose.yml`
+- `scripts/setup-secure-ram.sh` — mount the `~/SecureRAM` RAM disk and create `~/SecureRAM/transactions`
+- `scripts/teardown-secure-ram.sh` — detach the RAM disk and remove `~/SecureRAM`
 - `scripts/redact-docker.sh` — compose wrapper; `./scripts/redact-docker.sh test` builds and runs pytest
 - `scripts/run.sh` — one-liner to redact `/data/in` → `/data/out` recursively
 - `logs/` — user-written build/test logs (not committed)
@@ -81,15 +83,18 @@ Architecture:
 
 Docker:
 - `Dockerfile`: `python:3.11-slim`, `PYTHONPATH=/app`, installs deps + spaCy model wheel, copies app code
-- `docker-compose.yml`: mounts host input dir → `/data/in:ro`, `./redacted` → `/data/out`, config → `/app/redaction-config.yaml:ro`, local overlay → `/app/redaction-config.local.yaml:ro`
+- `docker-compose.yml`: mounts `~/SecureRAM/transactions` → `/data/in:ro`, `./redacted` → `/data/out`, config → `/app/redaction-config.yaml:ro`, local overlay → `/app/redaction-config.local.yaml:ro`. Tests override the input mount with `REDACT_IN=tests/fixtures`.
 
 Commands (inside container paths):
 ```bash
+# Mount the RAM disk and create ~/SecureRAM/transactions
+./scripts/setup-secure-ram.sh
+
 # Build image
 docker compose build
 
 # Run tests
-docker compose run --rm --entrypoint pytest redact tests/ -v
+./scripts/redact-docker.sh test
 
 # Redact (via helper)
 ./scripts/redact-docker.sh redact /data/in --out /data/out --recursive
@@ -99,6 +104,9 @@ docker compose run --rm --entrypoint pytest redact tests/ -v
 
 # Scan only (audit JSON, no redacted file)
 ./scripts/redact-docker.sh scan /data/in/file.md --audit /data/out/audit.json
+
+# Wipe the RAM disk
+./scripts/teardown-secure-ram.sh
 ```
 
 Direct CLI (if running Python locally or overriding entrypoint):

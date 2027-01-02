@@ -51,7 +51,7 @@ Canonical `transactions.csv` (and `accounts.csv` account reference data)
 ## data flow
 
 ```
-/tmp/transactions/*
+~/SecureRAM/transactions/*
 
 - pii redactor processes
 
