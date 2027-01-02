@@ -8,6 +8,7 @@ Redact sensitive data from `.txt`, `.md`, and `.csv` files. Runs offline in Dock
 
 ```bash
 cd pii-redactor-component
+./scripts/security-setup.sh
 ./scripts/setup-secure-ram.sh
 # copy raw files into ~/SecureRAM/transactions
 ./scripts/run.sh
